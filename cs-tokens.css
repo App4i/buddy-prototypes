@@ -545,6 +545,7 @@ body {
     white-space: nowrap;
   }
 
+  .field,
   .field input,
   .field select,
   .field textarea,
@@ -557,7 +558,13 @@ body {
   .card textarea {
     width: 100%;
     max-width: 100%;
+    min-width: 0;
     box-sizing: border-box;
+  }
+
+  .card input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
   }
 
   .card > .row {

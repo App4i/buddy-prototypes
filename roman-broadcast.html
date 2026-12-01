@@ -9,20 +9,39 @@
   <style>
     .mark-bar {
       display: grid;
-      grid-template-columns: minmax(10rem, 12.5rem) minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr) auto;
       gap: 0.65rem;
       align-items: end;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
     }
-    .mark-bar .field { margin: 0; }
+    .mark-bar .field {
+      margin: 0;
+      min-width: 0;
+      max-width: 100%;
+    }
     .mark-bar label {
       display: block;
       margin-bottom: 0.3rem;
       font-size: 12px;
       color: var(--muted);
     }
+    .date-wrap {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--bg-elevated);
+    }
     .mark-bar input[type="date"],
     .team-search-input {
+      display: block;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       min-height: 2.55rem;
       border: 1px solid var(--border);
       border-radius: 0.75rem;
@@ -30,6 +49,27 @@
       background: var(--bg-elevated);
       color: var(--text);
       font: inherit;
+      box-sizing: border-box;
+    }
+    /* Safari/iOS: date имеет большой intrinsic min-width — режем обёрткой */
+    .mark-bar .date-wrap input[type="date"] {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      -webkit-appearance: none;
+      appearance: none;
+      line-height: 1.25;
+    }
+    .mark-bar input[type="date"]::-webkit-calendar-picker-indicator {
+      margin: 0;
+      padding: 0;
+      width: 1.15rem;
+      height: 1.15rem;
+      cursor: pointer;
+      opacity: 0.75;
+    }
+    .mark-bar input[type="date"]::-webkit-date-and-time-value {
+      text-align: left;
     }
     .team-combo { position: relative; }
     .team-results {
@@ -143,8 +183,20 @@
     .status-line.err { color: var(--err); }
     @media (max-width: 768px) {
       .mark-bar {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         align-items: stretch;
+      }
+      .mark-bar > .field,
+      .mark-bar > .cs-btn {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+      .mark-bar input[type="date"],
+      .team-search-input {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
       }
       .mark-bar > .cs-btn,
       .mark-bar > .cs-btn.primary {
@@ -218,7 +270,9 @@
           <form class="mark-bar" id="mark-form" autocomplete="off">
             <div class="field">
               <label for="air-date">Дата эфира</label>
-              <input id="air-date" type="date" value="2026-12-18" required />
+              <div class="date-wrap">
+                <input id="air-date" type="date" value="2026-12-18" required />
+              </div>
             </div>
             <div class="field team-combo">
               <label for="team-search">Команда</label>
@@ -235,7 +289,7 @@
               <ul class="team-results" id="team-results" role="listbox"></ul>
               <input type="hidden" id="team-id" value="" />
             </div>
-                                    <button class="cs-btn primary" type="submit" id="mark-btn">Сохранить</button>
+            <button class="cs-btn primary" type="submit" id="mark-btn">Сохранить</button>
           </form>
           <p class="status-line" id="status" aria-live="polite"></p>
 
