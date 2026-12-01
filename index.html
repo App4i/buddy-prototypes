@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Buddy — HTML-прототипы</title>
+  <link rel="stylesheet" href="cs-tokens.css" />
+  <script src="theme.js"></script>
+  <style>
+    .proto-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+    }
+    .section-title {
+      margin: 1.4rem 0 0.7rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .proto-cards .card h2 { margin-bottom: 0.35rem; }
+    .proto-cards .card p { color: var(--muted); margin: 0 0 0.9rem; font-size: 13px; }
+    .links { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    @media (max-width: 900px) {
+      .proto-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-shell">
+    <header class="cs-top">
+      <div class="cs-brand"><span class="cs-mark">S</span> CapitalSpace · Buddy prototypes</div>
+      <div class="cs-top-actions">
+        <button class="cs-btn" type="button" onclick="buddyToggleTheme()">Тема: <span data-theme-label>Светлая</span></button>
+      </div>
+    </header>
+    <main class="cs-main" style="max-width:1100px;margin:0 auto">
+      <div class="cs-title-row">
+        <div>
+          <h1>HTML-прототипы Buddy</h1>
+          <p>Стиль токенов с capitalspace.ai. Экран игры — один: чат, задания, рейтинг и журнал. Ниже — детальные формы.</p>
+        </div>
+      </div>
+
+      <div class="section-title">Роли · основные экраны</div>
+      <div class="proto-cards">
+        <article class="card">
+          <h2>Экран игры</h2>
+          <p>Чат на две трети; слева задания, рейтинг и журнал.</p>
+          <div class="links">
+            <a class="cs-btn primary" href="game.html?theme=light">Светлая</a>
+            <a class="cs-btn" href="game.html?theme=dark">Тёмная</a>
+          </div>
+        </article>
+        <article class="card">
+          <h2>Администратор</h2>
+          <p>Три этапа: настройка, проведение, завершение.</p>
+          <div class="links">
+            <a class="cs-btn primary" href="admin.html?theme=light">Светлая</a>
+            <a class="cs-btn" href="admin.html?theme=dark">Тёмная</a>
+          </div>
+        </article>
+        <article class="card">
+          <h2>Эксперт · эфир</h2>
+          <p>Роман: дата эфира, поиск команды, «Сохранить». Список по всем датам.</p>
+          <div class="links">
+            <a class="cs-btn primary" href="roman-broadcast.html?theme=light">Светлая</a>
+            <a class="cs-btn" href="roman-broadcast.html?theme=dark">Тёмная</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="section-title">Детальные экраны и формы</div>
+      <div class="proto-cards">
+        <article class="card">
+          <h2>Журнал начислений</h2>
+          <p>Кто выполнил задание, когда и за что начислены баллы команде.</p>
+          <div class="links">
+            <a class="cs-btn primary" href="journal.html?theme=light">Светлая</a>
+            <a class="cs-btn" href="journal.html?theme=dark">Тёмная</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="proto-note">
+        Канон: <code>docs/buddy/product/ux-placement.md</code>. Чат, рейтинг и задания — блоки внутри <code>game.html</code>. Недельный отчёт — форма в Дневнике. Итоговая анкета — вне скоупа до подтверждения.
+      </div>
+    </main>
+  </div>
+</body>
+</html>

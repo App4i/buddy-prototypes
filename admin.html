@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Управление игрой</title>
+  <link rel="stylesheet" href="cs-tokens.css" />
+  <script src="theme.js"></script>
+  <style>
+    .stage-panel[hidden] { display: none !important; }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+    .stat {
+      padding: 0.85rem 0.95rem;
+      border-radius: 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      box-shadow: var(--shadow-soft);
+    }
+    .stat .k { color: var(--muted); font-size: 12px; }
+    .stat .v { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.03em; margin-top: 0.2rem; }
+    .upload {
+      border: 1px dashed var(--border);
+      border-radius: 0.9rem;
+      padding: 1rem;
+      background: color-mix(in srgb, var(--bg) 60%, var(--panel));
+      text-align: center;
+      color: var(--muted);
+    }
+    @media (max-width: 900px) {
+      .stat-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-shell">
+    <div class="cs-ticker">
+      <span>IMOEX <b>2 741</b> <span class="up">+0,31%</span></span>
+      <span>USD/RUB <b>89,42</b> <span class="down">−0,12%</span></span>
+    </div>
+    <header class="cs-top">
+      <div class="cs-brand"><span class="cs-mark">S</span> CapitalSpace</div>
+      <div class="cs-top-actions">
+        <a class="cs-btn ghost" href="index.html">Все прототипы</a>
+        <button class="cs-btn" type="button" onclick="buddyToggleTheme()">Тема: <span data-theme-label>Светлая</span></button>
+        <button class="cs-btn" type="button">Меню</button>
+      </div>
+    </header>
+    <div class="cs-layout">
+      <nav class="cs-nav">
+        <div class="label">Площадка</div>
+        <a href="#">Контент</a>
+        <a href="#">Приложения</a>
+        <a class="active" href="#">Обучение</a>
+        <a href="#">Админ</a>
+      </nav>
+      <main class="cs-main">
+        <div class="cs-crumb">Обучение → Поток с 7 декабря — 17 января → Панель администратора</div>
+        <div class="cs-title-row">
+          <div>
+            <h1>Управление игрой</h1>
+            <p>Три этапа: настройка, проведение, завершение.</p>
+          </div>
+          <span class="chip ok">Статус: идёт · до 17 янв 2027</span>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab active" type="button" data-stage="setup">1. Настройка</button>
+          <button class="tab" type="button" data-stage="run">2. Проведение</button>
+          <button class="tab" type="button" data-stage="finish">3. Завершение</button>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat"><div class="k">Команд</div><div class="v">12</div></div>
+          <div class="stat"><div class="k">Участников</div><div class="v">94</div></div>
+          <div class="stat"><div class="k">Без капитана</div><div class="v">1</div></div>
+          <div class="stat"><div class="k">Не найдены в CS</div><div class="v">3</div></div>
+        </div>
+
+        <section class="stage-panel stack" data-panel="setup">
+          <div class="grid-2">
+            <div class="card">
+              <h2>Параметры игры</h2>
+              <div class="field"><label>Название игры</label><input type="text" value="Поток 7 декабря — 17 января" /></div>
+              <div class="field"><label>Дата старта</label><input type="date" value="2026-12-07" /></div>
+              <div class="field"><label>Дата окончания (автозакрытие)</label><input type="date" value="2027-01-17" /></div>
+              <div class="field"><label>Число периодов (недель для Buddy)</label><input type="number" value="6" min="1" /></div>
+              <button class="cs-btn primary" type="button">Сохранить параметры</button>
+            </div>
+            <div class="card">
+              <h2>Загрузка состава</h2>
+              <p class="muted">Файл Ольги: e-mail и команды без капитанов. Повторная дозагрузка без дублей.</p>
+              <div class="upload" style="margin:0.8rem 0">Перетащите CSV / XLSX или выберите файл</div>
+              <button class="cs-btn" type="button">Загрузить</button>
+              <table class="table" style="margin-top:0.9rem">
+                <thead><tr><th>Строка</th><th>Результат</th></tr></thead>
+                <tbody>
+                  <tr><td>anna@…</td><td><span class="chip ok">добавлен</span></td></tr>
+                  <tr><td>new@…</td><td><span class="chip warn">не найден на CapitalSpace</span></td></tr>
+                  <tr><td>old@…</td><td><span class="chip">уже в команде 4</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Задания и баллы</h2>
+            <p class="muted">Перечень заданий потока: кто сдаёт, сроки и баллы за выполнение.</p>
+            <table class="table compact">
+              <thead>
+                <tr>
+                  <th>Задание</th>
+                  <th>Кто сдаёт</th>
+                  <th>Открытие</th>
+                  <th>Закрытие</th>
+                  <th>Баллы</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Создать команду</td>
+                  <td>капитан (после выбора)</td>
+                  <td>нед. 1</td>
+                  <td>до сдачи</td>
+                  <td><input type="number" value="10000" style="width:6.5rem;border:1px solid var(--border);border-radius:0.65rem;padding:0.35rem 0.5rem;background:var(--bg-elevated)" /></td>
+                </tr>
+                <tr>
+                  <td>Командный план</td>
+                  <td>капитан</td>
+                  <td>вт нед. 2–6</td>
+                  <td>ср</td>
+                  <td><input type="number" value="50000" style="width:6.5rem;border:1px solid var(--border);border-radius:0.65rem;padding:0.35rem 0.5rem;background:var(--bg-elevated)" /></td>
+                </tr>
+                <tr>
+                  <td>Выступление на эфире (вручную)</td>
+                  <td>представитель команды</td>
+                  <td>чт нед. 2–6</td>
+                  <td>день эфира</td>
+                  <td><input type="number" value="10000" style="width:6.5rem;border:1px solid var(--border);border-radius:0.65rem;padding:0.35rem 0.5rem;background:var(--bg-elevated)" /></td>
+                </tr>
+                <tr>
+                  <td>План на день</td>
+                  <td>участник</td>
+                  <td>ежедневно 3–6</td>
+                  <td>сутки</td>
+                  <td><input type="number" value="5000" style="width:6.5rem;border:1px solid var(--border);border-radius:0.65rem;padding:0.35rem 0.5rem;background:var(--bg-elevated)" /></td>
+                </tr>
+                <tr>
+                  <td>Итоги недели в Дневнике</td>
+                  <td>участник</td>
+                  <td>пт 3–6</td>
+                  <td>вс</td>
+                  <td><input type="number" value="10000" style="width:6.5rem;border:1px solid var(--border);border-radius:0.65rem;padding:0.35rem 0.5rem;background:var(--bg-elevated)" /></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="row" style="margin-top:0.75rem;gap:0.5rem;flex-wrap:wrap">
+              <button class="cs-btn" type="button">Добавить задание</button>
+              <button class="cs-btn primary" type="button">Сохранить задания и баллы</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Состав и смены</h2>
+            <p class="muted">Капитана из файла назначить нельзя — только после выбора командой. Здесь — смена команды или смена капитана.</p>
+            <table class="table">
+              <thead><tr><th>Участник</th><th>Команда</th><th>Роль в игре</th><th></th></tr></thead>
+              <tbody>
+                <tr><td>Анна К.</td><td>Северный импульс</td><td>капитан (выбран)</td><td><button class="cs-btn ghost" type="button">Сменить</button></td></tr>
+                <tr><td>Олег Р.</td><td>Команда 7</td><td>участник</td><td><button class="cs-btn ghost" type="button">Сменить</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="stage-panel stack" data-panel="run" hidden>
+          <div class="grid-2">
+            <div class="card">
+              <h2>Журнал начислений · все команды</h2>
+              <table class="table compact">
+                <thead><tr><th>Команда</th><th>За что</th><th>Выполнил</th><th>Баллы</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td>Восток</td><td>Эфир</td><td>команда</td><td class="points">+10 000</td><td><button class="cs-btn ghost" type="button">Отменить</button></td></tr>
+                  <tr><td>Северный импульс</td><td>План дня</td><td>Дмитрий М.</td><td class="points">+5 000</td><td><button class="cs-btn ghost" type="button">Отменить</button></td></tr>
+                </tbody>
+              </table>
+              <div class="row" style="margin-top:0.8rem; gap:0.7rem; flex-wrap:wrap">
+                <select><option>Команда…</option><option>Северный импульс</option><option>Восток</option></select>
+                <input placeholder="Причина / за что" style="border:1px solid var(--border);border-radius:0.75rem;padding:0.45rem 0.7rem;background:var(--bg-elevated)" />
+                <input type="number" value="10000" style="width:7rem;border:1px solid var(--border);border-radius:0.75rem;padding:0.45rem 0.7rem;background:var(--bg-elevated)" />
+                <button class="cs-btn primary" type="button">Начислить вручную</button>
+              </div>
+            </div>
+            <div class="card">
+              <h2>Рейтинг</h2>
+              <table class="table compact">
+                <thead><tr><th>#</th><th>Команда</th><th>Капитан</th><th>Баллы</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>Восток</td><td>Мария Л.</td><td class="points">186 000</td></tr>
+                  <tr><td>2</td><td>Северный импульс</td><td>Анна К.</td><td class="points">172 500</td></tr>
+                  <tr><td>3</td><td>Якорь</td><td>ещё не выбран</td><td class="points">161 000</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Команды потока</h2>
+            <table class="table">
+              <thead><tr><th>Команда</th><th>Капитан</th><th>Участников</th></tr></thead>
+              <tbody>
+                <tr><td>Северный импульс</td><td>Анна К. (выбран командой)</td><td>8</td></tr>
+                <tr><td>Восток</td><td>Мария Л.</td><td>10</td></tr>
+                <tr><td>Команда 7</td><td>—</td><td>6</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="stage-panel stack" data-panel="finish" hidden>
+          <div class="grid-2">
+            <div class="card">
+              <h2>Фиксация победителя</h2>
+              <p class="muted">Обычно лидер рейтинга. Приз в интерфейсе не выдаётся — обсуждение вне площадки.</p>
+              <div class="field"><label>Команда-победитель</label>
+                <select><option>Восток (лидер рейтинга)</option><option>Северный импульс</option><option>Якорь</option></select>
+              </div>
+              <button class="cs-btn primary" type="button">Зафиксировать победителя</button>
+            </div>
+            <div class="card">
+              <h2>Закрытие игры</h2>
+              <p class="muted">Можно закрыть вручную. Иначе 17 января 2027 игра закроется сама.</p>
+              <div class="row" style="margin-top:1rem; gap:0.6rem; flex-wrap:wrap">
+                <button class="cs-btn" type="button" style="border-color:var(--err);color:var(--err)">Отметить «игра завершена»</button>
+                <span class="chip">Автозакрытие: 17.01.2027</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="proto-note">Прототип HTML · три этапа переключаются вкладками. Тема светлая/тёмная — кнопка сверху или <code>?theme=dark</code>.</div>
+      </main>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll(".tab").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+        tab.classList.add("active");
+        var stage = tab.getAttribute("data-stage");
+        document.querySelectorAll("[data-panel]").forEach(function (panel) {
+          panel.hidden = panel.getAttribute("data-panel") !== stage;
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Buddy — эфир · Роман Чернов</title>
+  <link rel="stylesheet" href="cs-tokens.css" />
+  <script src="theme.js"></script>
+  <style>
+    .mark-bar {
+      display: grid;
+      grid-template-columns: minmax(10rem, 12.5rem) minmax(0, 1fr) auto;
+      gap: 0.65rem;
+      align-items: end;
+    }
+    .mark-bar .field { margin: 0; }
+    .mark-bar label {
+      display: block;
+      margin-bottom: 0.3rem;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .mark-bar input[type="date"],
+    .team-search-input {
+      width: 100%;
+      min-height: 2.55rem;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.55rem 0.75rem;
+      background: var(--bg-elevated);
+      color: var(--text);
+      font: inherit;
+    }
+    .team-combo { position: relative; }
+    .team-results {
+      position: absolute;
+      z-index: 20;
+      top: calc(100% + 0.3rem);
+      left: 0;
+      right: 0;
+      max-height: 14rem;
+      overflow: auto;
+      margin: 0;
+      padding: 0.3rem;
+      list-style: none;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow-soft);
+      display: none;
+    }
+    .team-results.open { display: block; }
+    .team-results button {
+      width: 100%;
+      display: block;
+      text-align: left;
+      border: 0;
+      border-radius: 0.55rem;
+      padding: 0.55rem 0.65rem;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+    }
+    .team-results button:hover,
+    .team-results button[aria-selected="true"] {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+    .team-results .empty {
+      padding: 0.65rem;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .marked-list {
+      margin-top: 1rem;
+      display: grid;
+      gap: 0.35rem;
+    }
+    .marked-list h2 {
+      margin: 0 0 0.35rem;
+      font-size: 0.88rem;
+    }
+    .marked-empty {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 0.55rem 0;
+    }
+    .marked-row {
+      display: grid;
+      grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+      font-size: 13px;
+    }
+    .marked-row .when {
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .marked-row strong { font-weight: 650; }
+    .marked-trash {
+      width: 2.2rem;
+      height: 2.2rem;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 0.65rem;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .marked-trash:hover,
+    .marked-trash:focus-visible {
+      border-color: color-mix(in srgb, var(--err) 35%, var(--border));
+      background: color-mix(in srgb, var(--err) 10%, transparent);
+      color: var(--err);
+      outline: none;
+    }
+    .marked-trash svg {
+      width: 1.05rem;
+      height: 1.05rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .status-line {
+      margin-top: 0.65rem;
+      min-height: 1.2rem;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .status-line.ok { color: var(--ok); }
+    .status-line.err { color: var(--err); }
+    @media (max-width: 720px) {
+      .mark-bar {
+        grid-template-columns: 1fr;
+      }
+      .marked-row {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-shell">
+    <div class="cs-ticker">
+      <span>Эфир Buddy · чт · недели 2–6</span>
+      <span>Роман Чернов · эксперт</span>
+    </div>
+    <header class="cs-top">
+      <div class="cs-brand"><span class="cs-mark">S</span> CapitalSpace</div>
+      <div class="cs-top-actions">
+        <a class="cs-btn ghost" href="index.html">Все прототипы</a>
+        <button class="cs-btn" type="button" onclick="buddyToggleTheme()">Тема: <span data-theme-label>Светлая</span></button>
+      </div>
+    </header>
+    <div class="cs-layout">
+      <nav class="cs-nav">
+        <div class="label">Площадка</div>
+        <a href="#">Контент</a>
+        <a class="active" href="#">Обучение</a>
+        <a href="#">Чаты</a>
+      </nav>
+      <main class="cs-main">
+        <div class="cs-crumb">Обучение → Поток с 7 декабря — 17 января → Эксперт</div>
+        <div class="cs-title-row">
+          <div>
+            <h1>Эфир · подтверждение выступлений</h1>
+            <p>Выберите дату, найдите команду и подтвердите. Галочек в списке нет.</p>
+          </div>
+          <span class="chip">Эксперт</span>
+        </div>
+
+        <section class="card">
+          <form class="mark-bar" id="mark-form" autocomplete="off">
+            <div class="field">
+              <label for="air-date">Дата эфира</label>
+              <input id="air-date" type="date" value="2026-12-18" required />
+            </div>
+            <div class="field team-combo">
+              <label for="team-search">Команда</label>
+              <input
+                id="team-search"
+                class="team-search-input"
+                type="search"
+                placeholder="Начните вводить название…"
+                role="combobox"
+                aria-expanded="false"
+                aria-controls="team-results"
+                aria-autocomplete="list"
+              />
+              <ul class="team-results" id="team-results" role="listbox"></ul>
+              <input type="hidden" id="team-id" value="" />
+            </div>
+                                    <button class="cs-btn primary" type="submit" id="mark-btn">Сохранить</button>
+          </form>
+          <p class="status-line" id="status" aria-live="polite"></p>
+
+          <div class="marked-list">
+            <h2>Подтверждённые выступления</h2>
+            <div id="marked-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var TEAMS = [
+        { id: "t1", name: "Северный импульс" },
+        { id: "t2", name: "Восток" },
+        { id: "t3", name: "Якорь" },
+        { id: "t4", name: "Тихая гавань" },
+        { id: "t5", name: "Линия" },
+        { id: "t6", name: "Горизонт" },
+        { id: "t7", name: "Штиль" },
+        { id: "t8", name: "Маяк" }
+      ];
+
+      /* дата ISO → [{ teamId, name, at }] */
+      var marks = {
+        "2026-12-18": [
+          { teamId: "t2", name: "Восток", at: "19:42" },
+          { teamId: "t5", name: "Линия", at: "19:51" }
+        ],
+        "2026-12-11": [
+          { teamId: "t1", name: "Северный импульс", at: "20:05" },
+          { teamId: "t3", name: "Якорь", at: "20:18" }
+        ]
+      };
+
+      var dateInput = document.getElementById("air-date");
+      var searchInput = document.getElementById("team-search");
+      var teamIdInput = document.getElementById("team-id");
+      var results = document.getElementById("team-results");
+      var form = document.getElementById("mark-form");
+      var statusEl = document.getElementById("status");
+      var listEl = document.getElementById("marked-list");
+      var activeIndex = -1;
+
+      function setStatus(text, kind) {
+        statusEl.textContent = text || "";
+        statusEl.className = "status-line" + (kind ? " " + kind : "");
+      }
+
+      function marksForDay(day) {
+        var key = day || dateInput.value;
+        if (!marks[key]) marks[key] = [];
+        return marks[key];
+      }
+
+      function allMarksFlat() {
+        var rows = [];
+        Object.keys(marks).forEach(function (day) {
+          (marks[day] || []).forEach(function (m) {
+            rows.push({
+              day: day,
+              teamId: m.teamId,
+              name: m.name,
+              at: m.at
+            });
+          });
+        });
+        rows.sort(function (a, b) {
+          if (a.day !== b.day) return a.day < b.day ? 1 : -1;
+          return (b.at || "").localeCompare(a.at || "");
+        });
+        return rows;
+      }
+
+      function formatDay(iso) {
+        var parts = iso.split("-");
+        if (parts.length !== 3) return iso;
+        return parts[2] + "." + parts[1] + "." + parts[0];
+      }
+
+      function renderList() {
+        var rows = allMarksFlat();
+        if (!rows.length) {
+          listEl.innerHTML = '<p class="marked-empty">Пока никто не подтверждён.</p>';
+          return;
+        }
+        listEl.innerHTML = rows
+          .map(function (row) {
+            return (
+              '<div class="marked-row" data-day="' + row.day + '" data-team-id="' + row.teamId + '">' +
+                '<span class="when">' + formatDay(row.day) + "</span>" +
+                "<div><strong>" + row.name + "</strong></div>" +
+                '<button class="marked-trash" type="button" data-unmark="' + row.teamId + '" data-day="' + row.day + '" title="Удалить" aria-label="Удалить">' +
+                  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/></svg>' +
+                "</button>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      function filterTeams(query) {
+        var q = (query || "").trim().toLowerCase();
+        var marked = {};
+        marksForDay().forEach(function (m) { marked[m.teamId] = true; });
+        return TEAMS.filter(function (team) {
+          if (marked[team.id]) return false;
+          if (!q) return true;
+          return team.name.toLowerCase().indexOf(q) !== -1;
+        });
+      }
+
+      function closeResults() {
+        results.classList.remove("open");
+        searchInput.setAttribute("aria-expanded", "false");
+        activeIndex = -1;
+      }
+
+      function openResults(items) {
+        if (!items.length) {
+          results.innerHTML = '<li class="empty">Ничего не найдено</li>';
+        } else {
+          results.innerHTML = items
+            .map(function (team, i) {
+              return (
+                '<li role="option">' +
+                  '<button type="button" data-id="' + team.id + '" data-name="' + team.name.replace(/"/g, "&quot;") + '" aria-selected="' + (i === activeIndex ? "true" : "false") + '">' +
+                    team.name +
+                  "</button>" +
+                "</li>"
+              );
+            })
+            .join("");
+        }
+        results.classList.add("open");
+        searchInput.setAttribute("aria-expanded", "true");
+      }
+
+      function selectTeam(id, name) {
+        teamIdInput.value = id;
+        searchInput.value = name;
+        closeResults();
+        setStatus("");
+      }
+
+      function nowTime() {
+        var d = new Date();
+        return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      }
+
+      searchInput.addEventListener("focus", function () {
+        openResults(filterTeams(searchInput.value));
+      });
+      searchInput.addEventListener("input", function () {
+        teamIdInput.value = "";
+        activeIndex = -1;
+        openResults(filterTeams(searchInput.value));
+      });
+      searchInput.addEventListener("keydown", function (event) {
+        var buttons = results.querySelectorAll("button[data-id]");
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          if (!results.classList.contains("open")) openResults(filterTeams(searchInput.value));
+          buttons = results.querySelectorAll("button[data-id]");
+          if (!buttons.length) return;
+          activeIndex = Math.min(activeIndex + 1, buttons.length - 1);
+          buttons.forEach(function (b, i) { b.setAttribute("aria-selected", i === activeIndex ? "true" : "false"); });
+          buttons[activeIndex].scrollIntoView({ block: "nearest" });
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          buttons = results.querySelectorAll("button[data-id]");
+          if (!buttons.length) return;
+          activeIndex = Math.max(activeIndex - 1, 0);
+          buttons.forEach(function (b, i) { b.setAttribute("aria-selected", i === activeIndex ? "true" : "false"); });
+        } else if (event.key === "Enter") {
+          buttons = results.querySelectorAll("button[data-id]");
+          if (results.classList.contains("open") && activeIndex >= 0 && buttons[activeIndex]) {
+            event.preventDefault();
+            buttons[activeIndex].click();
+          }
+        } else if (event.key === "Escape") {
+          closeResults();
+        }
+      });
+
+      results.addEventListener("click", function (event) {
+        var btn = event.target.closest("button[data-id]");
+        if (!btn) return;
+        selectTeam(btn.getAttribute("data-id"), btn.getAttribute("data-name"));
+      });
+
+      document.addEventListener("click", function (event) {
+        if (!event.target.closest(".team-combo")) closeResults();
+      });
+
+      dateInput.addEventListener("change", function () {
+        teamIdInput.value = "";
+        searchInput.value = "";
+        closeResults();
+        setStatus("");
+      });
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var id = teamIdInput.value;
+        var name = searchInput.value.trim();
+        if (!id) {
+          var match = TEAMS.find(function (t) {
+            return t.name.toLowerCase() === name.toLowerCase();
+          });
+          if (match) {
+            id = match.id;
+            name = match.name;
+          }
+        }
+        if (!id || !name) {
+          setStatus("Выберите команду из списка", "err");
+          searchInput.focus();
+          openResults(filterTeams(searchInput.value));
+          return;
+        }
+        var dayMarks = marksForDay();
+        if (dayMarks.some(function (m) { return m.teamId === id; })) {
+          setStatus("Эта команда уже подтверждена за выбранный день", "err");
+          return;
+        }
+        dayMarks.push({ teamId: id, name: name, at: nowTime() });
+        teamIdInput.value = "";
+        searchInput.value = "";
+        setStatus("Подтверждено: " + name, "ok");
+        renderList();
+      });
+
+      listEl.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-unmark]");
+        if (!btn) return;
+        var id = btn.getAttribute("data-unmark");
+        var day = btn.getAttribute("data-day");
+        marks[day] = (marks[day] || []).filter(function (m) { return m.teamId !== id; });
+        setStatus("Подтверждение снято", "ok");
+        renderList();
+      });
+
+      renderList();
+    })();
+  </script>
+</body>
+</html>

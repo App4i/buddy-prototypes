@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Команда Северный импульс</title>
+  <link rel="stylesheet" href="cs-tokens.css" />
+  <script src="theme.js"></script>
+  <style>
+    /* 1/3 слева (рейтинг, задания, журнал) · 2/3 справа (чат) */
+    .play-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
+      grid-template-rows: auto auto minmax(0, 1fr);
+      gap: 0.9rem;
+      align-items: stretch;
+      min-height: calc(100vh - 11rem);
+    }
+    .play-grid .tasks { grid-column: 1; grid-row: 1; }
+    .play-grid .rating { grid-column: 1; grid-row: 2; }
+    .play-grid .journal { grid-column: 1; grid-row: 3; }
+    .play-grid .chat {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .play-grid .tasks,
+    .play-grid .rating,
+    .play-grid .journal {
+      font-size: 12px;
+    }
+    .play-grid .tasks h2,
+    .play-grid .rating h2,
+    .play-grid .journal h2 {
+      font-size: 0.88rem;
+    }
+    .team-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+    .team-mark {
+      width: 2.65rem;
+      height: 2.65rem;
+      flex: 0 0 auto;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+      background: #0b1f2a;
+    }
+    .team-mark img,
+    .team-mark svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .team-title h1 { margin: 0; }
+    .team-title p { margin: 0.2rem 0 0; }
+    .task {
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 0.65rem 0.75rem;
+      margin-bottom: 0.45rem;
+      background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+      text-align: left;
+      width: 100%;
+      font: inherit;
+      color: inherit;
+      display: block;
+    }
+    .task:hover,
+    .task:focus-visible {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      outline: none;
+    }
+    .task strong {
+      display: block;
+      margin-bottom: 0.15rem;
+      font-size: 12px;
+    }
+    .task .muted { font-size: 11px; display: block; }
+    .task-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: stretch;
+      justify-content: flex-end;
+      background: rgba(7, 19, 15, 0.42);
+    }
+    .task-sheet.open { display: flex; }
+    .task-sheet-panel {
+      width: min(26rem, 100%);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      overflow: auto;
+    }
+    .task-sheet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1rem 1.1rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .task-sheet-head h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .task-sheet-head .meta {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .task-sheet-close {
+      width: 2.2rem;
+      height: 2.2rem;
+      border: 0;
+      border-radius: 0.65rem;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+    .task-sheet-close:hover {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+    .task-sheet-body {
+      padding: 1rem 1.1rem 1.25rem;
+      display: grid;
+      gap: 0.85rem;
+    }
+    .task-sheet-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .task-drop {
+      border: 1px dashed var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      background: color-mix(in srgb, var(--bg) 60%, var(--panel));
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .task-drop strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+      font-size: 13px;
+    }
+    .task-preview {
+      display: none;
+      align-items: center;
+      gap: 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 0.65rem 0.8rem;
+      background: var(--chip);
+      font-size: 12px;
+    }
+    .task-preview.show { display: flex; }
+    .task-preview .thumb {
+      width: 2.4rem;
+      height: 2.4rem;
+      border-radius: 0.55rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+    .task-sheet textarea {
+      width: 100%;
+      min-height: 4.5rem;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.75rem;
+      background: var(--bg-elevated);
+      color: var(--text);
+      font: inherit;
+    }
+    .task-sheet-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .task-sheet .diary-note {
+      display: none;
+      padding: 0.75rem 0.85rem;
+      border-radius: 0.85rem;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .task-sheet[data-mode="diary"] .task-file-block { display: none; }
+    .task-sheet[data-mode="diary"] .diary-note { display: block; }
+    .task-sheet[data-mode="locked"] .task-file-block { opacity: 0.55; pointer-events: none; }
+    /* Чат — визуально как messages-desk на CapitalSpace */
+    .play-grid .chat {
+      padding: 0;
+      overflow: hidden;
+    }
+    .chat-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.95rem 1.05rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .chat-head h2 { margin: 0; }
+    .chat-head .meta {
+      margin: 0.15rem 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chat-head .meta button {
+      border: 0;
+      background: none;
+      padding: 0;
+      color: var(--accent);
+      font: inherit;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .members-panel {
+      display: none;
+      margin: 0;
+      padding: 0.7rem 1.05rem;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+      font-size: 13px;
+    }
+    .members-panel.open { display: block; }
+    .members-panel h3 {
+      margin: 0 0 0.45rem;
+      font-size: 0.85rem;
+    }
+    .members-panel ul {
+      margin: 0;
+      padding-left: 1.1rem;
+      color: var(--muted);
+    }
+    .chat-log {
+      flex: 1 1 auto;
+      min-height: 360px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin: 0;
+      padding: 1.1rem 1.05rem;
+    }
+    .chat-log::before {
+      content: "";
+      margin-top: auto;
+    }
+    .msg {
+      position: relative;
+      width: fit-content;
+      max-width: min(38rem, 86%);
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 1rem 1rem 1rem 0.25rem;
+      background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
+    }
+    .msg.sent {
+      align-self: flex-end;
+      border-radius: 1rem 1rem 0.25rem 1rem;
+      background: var(--accent-soft);
+    }
+    .msg.is-deleted {
+      opacity: 0.72;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .msg-sender {
+      display: block;
+      margin-bottom: 0.25rem;
+      color: var(--accent-hover);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .msg p {
+      margin: 0;
+      white-space: pre-wrap;
+    }
+    .msg-time {
+      display: block;
+      margin-top: 0.3rem;
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+    .msg-actions {
+      position: absolute;
+      z-index: 8;
+      top: -1rem;
+      right: 0.55rem;
+      display: flex;
+      align-items: center;
+      gap: 0.1rem;
+      padding: 0.18rem;
+      border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+      box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s ease;
+    }
+    .msg.received .msg-actions { left: 0.55rem; right: auto; }
+    .msg:hover .msg-actions,
+    .msg:focus-within .msg-actions,
+    .msg.has-open-actions .msg-actions {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .msg-actions > button,
+    .msg-menu > summary {
+      width: 1.85rem;
+      height: 1.85rem;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      list-style: none;
+    }
+    .msg-actions > button:hover,
+    .msg-menu[open] > summary,
+    .msg-menu > summary:hover {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+    .msg-actions svg {
+      width: 1rem;
+      height: 1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .msg-actions svg circle[r="1"] { fill: currentColor; stroke: none; }
+    .msg-menu { position: relative; }
+    .msg-menu > summary::-webkit-details-marker { display: none; }
+    .msg-menu > summary::marker { content: ""; }
+    .msg-menu > div {
+      position: absolute;
+      top: calc(100% + 0.35rem);
+      right: 0;
+      z-index: 12;
+      min-width: 10rem;
+      padding: 0.35rem;
+      border: 1px solid var(--border);
+      border-radius: 0.7rem;
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow-soft);
+    }
+    .msg.received .msg-menu > div { left: 0; right: auto; }
+    .msg-menu button {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border: 0;
+      border-radius: 0.5rem;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+      text-align: left;
+      font-size: 0.82rem;
+    }
+    .msg-menu button:hover { background: var(--accent-soft); }
+    .msg-menu button.danger { color: var(--err); }
+    .msg-reactions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      margin-top: 0.45rem;
+    }
+    .msg-reactions button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.15rem 0.4rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.75rem;
+    }
+    .msg-reactions button[aria-pressed="true"],
+    .msg-reactions button:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .msg-reactions b { font-size: 0.68rem; }
+    .msg-reactions .add-reaction {
+      width: 1.65rem;
+      height: 1.65rem;
+      justify-content: center;
+      padding: 0;
+    }
+    .msg-reactions .add-reaction svg {
+      width: 0.95rem;
+      height: 0.95rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .msg-edit {
+      display: grid;
+      gap: 0.45rem;
+    }
+    .msg-edit textarea {
+      width: 100%;
+      min-height: 4rem;
+      resize: vertical;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      background: var(--bg-elevated);
+      color: var(--text);
+      font: inherit;
+    }
+    .msg-edit-actions {
+      display: flex;
+      gap: 0.45rem;
+      justify-content: flex-end;
+    }
+    .reaction-picker {
+      position: absolute;
+      z-index: 20;
+      top: -2.6rem;
+      right: 0.4rem;
+      display: none;
+      flex-wrap: wrap;
+      gap: 0.15rem;
+      padding: 0.35rem;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow-soft);
+    }
+    .msg.received .reaction-picker { left: 0.4rem; right: auto; }
+    .reaction-picker.open { display: flex; }
+    .reaction-picker button {
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 1.05rem;
+    }
+    .reaction-picker button:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .composer-wrap {
+      margin-top: auto;
+      flex: 0 0 auto;
+      padding: 0.9rem 1.05rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+    .attach-chip {
+      display: none;
+      align-items: center;
+      gap: 0.3rem;
+      max-width: 16rem;
+      margin-bottom: 0.5rem;
+      padding: 0.3rem 0.35rem 0.3rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--panel) 80%, transparent);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .attach-chip.show { display: inline-flex; }
+    .attach-chip button {
+      width: 1.35rem;
+      height: 1.35rem;
+      border: 0;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--border) 55%, transparent);
+      color: var(--muted);
+      cursor: pointer;
+      font: inherit;
+      padding: 0;
+    }
+    .composer {
+      min-height: 3rem;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 0.55rem;
+      align-items: end;
+    }
+    .composer textarea {
+      min-height: 3rem;
+      max-height: 10rem;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.7rem 0.85rem;
+      background: var(--panel);
+      color: var(--text);
+      font: inherit;
+      min-width: 0;
+    }
+    .composer .attach-btn,
+    .composer .send-btn {
+      width: 2.8rem;
+      height: 2.8rem;
+      flex: 0 0 2.8rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+    .composer .attach-btn {
+      background: color-mix(in srgb, var(--panel) 90%, transparent);
+      color: var(--accent-hover);
+    }
+    .composer .send-btn {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #04140c;
+    }
+    .composer .attach-btn:hover,
+    .composer .send-btn:hover {
+      transform: translateY(-1px);
+    }
+    .composer .attach-btn svg,
+    .composer .send-btn svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: block;
+    }
+    .compose-hint {
+      margin: 0.2rem 0 0;
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+    @media (max-width: 1100px) {
+      .play-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+        min-height: 0;
+      }
+      .play-grid .rating,
+      .play-grid .tasks,
+      .play-grid .journal,
+      .play-grid .chat { grid-column: auto; grid-row: auto; }
+      .chat-log { min-height: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cs-shell">
+    <div class="cs-ticker">
+      <span>Сбер <b>312,40 ₽</b> <span class="up">+0,42%</span></span>
+      <span>Газпром <b>128,11 ₽</b> <span class="down">−0,18%</span></span>
+      <span>LKOH <b>7 214 ₽</b> <span class="up">+0,21%</span></span>
+    </div>
+    <header class="cs-top">
+      <div class="cs-brand"><span class="cs-mark">S</span> CapitalSpace</div>
+      <div class="cs-top-actions">
+        <a class="cs-btn ghost" href="index.html">Все прототипы</a>
+        <button class="cs-btn" type="button" onclick="buddyToggleTheme()">Тема: <span data-theme-label>Светлая</span></button>
+        <button class="cs-btn" type="button">Меню <span class="badge">1</span></button>
+      </div>
+    </header>
+    <div class="cs-layout">
+      <nav class="cs-nav">
+        <div class="label">Площадка</div>
+        <a href="#">Контент</a>
+        <a href="#">Приложения</a>
+        <a class="active" href="#">Обучение</a>
+        <a href="#">Чаты</a>
+      </nav>
+      <main class="cs-main">
+        <div class="cs-crumb">Обучение → Поток с 7 декабря — 17 января</div>
+        <div class="cs-title-row">
+          <div class="team-title">
+            <span class="team-mark" title="Логотип команды · загружен участниками">
+              <svg viewBox="0 0 64 64" role="img" aria-label="Логотип Северный импульс">
+                <defs>
+                  <linearGradient id="si-sky" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#1ec8ff"/>
+                    <stop offset="0.45" stop-color="#3d6bff"/>
+                    <stop offset="1" stop-color="#f45d2a"/>
+                  </linearGradient>
+                  <linearGradient id="si-beam" x1="32" y1="10" x2="32" y2="54" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#ffe566"/>
+                    <stop offset="1" stop-color="#ff8a3d" stop-opacity="0.2"/>
+                  </linearGradient>
+                </defs>
+                <rect width="64" height="64" fill="url(#si-sky)"/>
+                <circle cx="48" cy="14" r="7" fill="#fff3a8" opacity="0.95"/>
+                <path d="M10 48c8-10 16-16 22-18 6 2 14 8 22 18" fill="none" stroke="#ffffff55" stroke-width="3"/>
+                <path d="M32 12 36 28 52 32 36 36 32 52 28 36 12 32 28 28Z" fill="url(#si-beam)" stroke="#ffffffcc" stroke-width="1.2"/>
+                <path d="M18 46h28" stroke="#ffd28a" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <div>
+              <h1>Команда Северный импульс</h1>
+              <p>Чат, задания, рейтинг, журнал</p>
+            </div>
+          </div>
+          <div class="row">
+            <span class="chip ok">Неделя 3 из 6</span>
+            <span class="chip">Ваше место: 2</span>
+          </div>
+        </div>
+
+        <div class="play-grid">
+          <section class="card tasks" id="tasks">
+            <h2 style="margin:0 0 0.75rem">Задания</h2>
+            <button
+              class="task"
+              type="button"
+              data-task-open
+              data-mode="file"
+              data-title="Индивидуальный план на день"
+              data-points="+5 000"
+              data-when="Ежедневно, недели 3–6"
+              data-who="Любой участник · не больше одного в день"
+              data-desc="Приложите скрин торгового плана на день. Файл уходит в сдачу задания (и при необходимости в чат команды)."
+            >
+              <strong>Индивидуальный план на день · +5 000</strong>
+              <span class="muted">Ежедневно, недели 3–6. Скрин · не больше одного в день.</span>
+              <div class="row" style="margin-top:0.55rem">
+                <span class="chip ok">Открыть карточку</span>
+              </div>
+            </button>
+            <button
+              class="task"
+              type="button"
+              data-task-open
+              data-mode="locked"
+              data-title="Командный план недели"
+              data-points="+50 000"
+              data-when="Открытие — вторник · срок — среда"
+              data-who="Только капитан"
+              data-desc="Капитан прикладывает командный план недели. Сейчас в макете Вы участник — сдача заблокирована."
+            >
+              <strong>Командный план недели · +50 000</strong>
+              <span class="muted">Сдаёт только капитан. Срок — среда.</span>
+              <div class="row" style="margin-top:0.55rem">
+                <span class="chip">Ждёт капитана</span>
+              </div>
+            </button>
+            <button
+              class="task"
+              type="button"
+              data-task-open
+              data-mode="diary"
+              data-title="Итоги недели в Дневнике"
+              data-points="+10 000"
+              data-when="Пятница, недели 3–6"
+              data-who="Каждый участник"
+              data-desc="Заполняется формой «Итоги недели» в Дневнике на CapitalSpace. Файлом здесь не сдаётся."
+            >
+              <strong>Итоги недели в Дневнике · +10 000</strong>
+              <span class="muted">Пятница. Форма в Дневнике на CapitalSpace.</span>
+              <div class="row" style="margin-top:0.55rem">
+                <span class="chip">Открыть карточку</span>
+              </div>
+            </button>
+          </section>
+
+          <section class="card rating" id="rating">
+            <h2>Рейтинг команд</h2>
+            <table class="table compact">
+              <thead>
+                <tr><th>#</th><th>Команда</th><th>Баллы</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>▲ Восток</td><td class="points">186 000</td></tr>
+                <tr class="you"><td>2</td><td>▲ Северный импульс</td><td class="points">172 500</td></tr>
+                <tr><td>3</td><td>▲ Якорь</td><td class="points">161 000</td></tr>
+                <tr><td>4</td><td>▲ Тихая гавань</td><td class="points">148 500</td></tr>
+                <tr><td>5</td><td>▲ Линия</td><td class="points">132 000</td></tr>
+              </tbody>
+            </table>
+            <p class="muted" style="margin:0.7rem 0 0;font-size:11px">Баллы только команде. Прибыль в рейтинг не входит.</p>
+          </section>
+
+          <section class="card journal" id="journal">
+            <h2>Журнал начислений</h2>
+            <table class="table compact">
+              <thead>
+                <tr><th>Когда</th><th>За что</th><th>Выполнил</th><th>Баллы</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>01.12 09:12</td><td>План на день</td><td>Дмитрий М.</td><td class="points">+5 000</td></tr>
+                <tr><td>28.11 19:40</td><td>Выступление на эфире</td><td>команда</td><td class="points">+10 000</td></tr>
+                <tr><td>26.11 14:05</td><td>Командный план</td><td>Анна К.</td><td class="points">+50 000</td></tr>
+                <tr><td>10.11 11:20</td><td>Создать команду</td><td>Анна К.</td><td class="points">+10 000</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="card chat" id="chat">
+            <div class="chat-head">
+              <div>
+                <h2 style="margin:0">Северный импульс</h2>
+                <p class="meta">
+                  8 участников ·
+                  <button type="button" id="open-members" aria-expanded="false" aria-controls="members-panel">Участники</button>
+                </p>
+              </div>
+              <button class="cs-btn ghost" type="button" title="Меню чата" id="chat-menu-btn">⋯</button>
+            </div>
+            <div class="members-panel" id="members-panel" hidden>
+              <h3>Участники</h3>
+              <ul>
+                <li>Анна К. /Капитан</li>
+                <li>Дмитрий М. (Вы)</li>
+                <li>Ирина С.</li>
+                <li>Павел В.</li>
+                <li>… ещё 4</li>
+              </ul>
+            </div>
+            <div class="chat-log" id="chat-log">
+              <article class="msg received" data-msg="m1">
+                <div class="msg-actions" aria-label="Действия с сообщением">
+                  <button type="button" class="act-react" title="Поставить реакцию" aria-label="Поставить реакцию">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.25c.85 1.15 2.05 1.75 3.5 1.75s2.65-.6 3.5-1.75"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+                  </button>
+                  <button type="button" title="Ответить" aria-label="Ответить">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 8-5 4 5 4"/><path d="M6 12h6.5c3.6 0 5.5 1.7 5.5 5"/></svg>
+                  </button>
+                </div>
+                <div class="reaction-picker" role="dialog" aria-label="Выберите реакцию">
+                  <button type="button" data-emoji="👍">👍</button>
+                  <button type="button" data-emoji="❤️">❤️</button>
+                  <button type="button" data-emoji="🔥">🔥</button>
+                  <button type="button" data-emoji="👏">👏</button>
+                  <button type="button" data-emoji="✅">✅</button>
+                </div>
+                <strong class="msg-sender">Анна К. /Капитан</strong>
+                <p>Кто готов обсудить план на среду?</p>
+                <div class="msg-reactions" aria-label="Реакции">
+                  <button type="button" data-emoji="👍" aria-pressed="false"><span>👍</span><b>2</b></button>
+                  <button type="button" class="add-reaction act-react" title="Добавить реакцию" aria-label="Добавить реакцию">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.25c.85 1.15 2.05 1.75 3.5 1.75s2.65-.6 3.5-1.75"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+                  </button>
+                </div>
+                <small class="msg-time">01.12 · 09:14</small>
+              </article>
+
+              <article class="msg sent" data-msg="m2" data-own="1">
+                <div class="msg-actions" aria-label="Действия с сообщением">
+                  <button type="button" class="act-react" title="Поставить реакцию" aria-label="Поставить реакцию">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.25c.85 1.15 2.05 1.75 3.5 1.75s2.65-.6 3.5-1.75"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+                  </button>
+                  <button type="button" title="Ответить" aria-label="Ответить">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 8-5 4 5 4"/><path d="M6 12h6.5c3.6 0 5.5 1.7 5.5 5"/></svg>
+                  </button>
+                  <details class="msg-menu">
+                    <summary title="Другие действия" aria-label="Другие действия">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg>
+                    </summary>
+                    <div>
+                      <button type="button" class="act-edit">Редактировать</button>
+                      <button type="button" class="act-delete danger">Удалить у всех</button>
+                    </div>
+                  </details>
+                </div>
+                <div class="reaction-picker" role="dialog" aria-label="Выберите реакцию">
+                  <button type="button" data-emoji="👍">👍</button>
+                  <button type="button" data-emoji="❤️">❤️</button>
+                  <button type="button" data-emoji="🔥">🔥</button>
+                  <button type="button" data-emoji="👏">👏</button>
+                  <button type="button" data-emoji="✅">✅</button>
+                </div>
+                <p class="msg-body">Могу после 18:00. Скрин дневного плана уже скинул.</p>
+                <div class="msg-reactions" aria-label="Реакции">
+                  <button type="button" data-emoji="✅" aria-pressed="true"><span>✅</span><b>1</b></button>
+                  <button type="button" class="add-reaction act-react" title="Добавить реакцию" aria-label="Добавить реакцию">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.25c.85 1.15 2.05 1.75 3.5 1.75s2.65-.6 3.5-1.75"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+                  </button>
+                </div>
+                <small class="msg-time">01.12 · 09:16 · изменено</small>
+              </article>
+
+              <article class="msg received" data-msg="m3">
+                <div class="msg-actions" aria-label="Действия с сообщением">
+                  <button type="button" class="act-react" title="Поставить реакцию" aria-label="Поставить реакцию">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.25c.85 1.15 2.05 1.75 3.5 1.75s2.65-.6 3.5-1.75"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+                  </button>
+                  <button type="button" title="Ответить" aria-label="Ответить">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 8-5 4 5 4"/><path d="M6 12h6.5c3.6 0 5.5 1.7 5.5 5"/></svg>
+                  </button>
+                </div>
+                <div class="reaction-picker" role="dialog" aria-label="Выберите реакцию">
+                  <button type="button" data-emoji="👍">👍</button>
+                  <button type="button" data-emoji="❤️">❤️</button>
+                  <button type="button" data-emoji="🔥">🔥</button>
+                  <button type="button" data-emoji="👏">👏</button>
+                  <button type="button" data-emoji="✅">✅</button>
+                </div>
+                <strong class="msg-sender">Ирина С.</strong>
+                <p>Я за вход от уровня вчерашнего high, стоп ниже mid.</p>
+                <small class="msg-time">01.12 · 09:21</small>
+              </article>
+            </div>
+            <div class="composer-wrap">
+              <div class="attach-chip" id="attach-chip" aria-live="polite">
+                <span id="attach-name">картинка</span>
+                <button type="button" id="attach-clear" aria-label="Убрать картинку">×</button>
+              </div>
+              <div class="composer">
+                <input id="chat-image" type="file" accept="image/*" hidden />
+                <button class="attach-btn" type="button" id="attach-btn" title="Прикрепить файлы" aria-label="Прикрепить файлы">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m8.2 12.7 6.9-6.9a3 3 0 0 1 4.2 4.2l-8.2 8.2a5 5 0 0 1-7.1-7.1l8-8"/>
+                  </svg>
+                </button>
+                <textarea id="chat-text" rows="1" placeholder="Напишите сообщение" aria-label="Текст сообщения"></textarea>
+                <button class="send-btn" type="button" id="chat-send" title="Отправить" aria-label="Отправить">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                </button>
+              </div>
+              <p class="compose-hint">Enter — отправить · Shift+Enter — новая строка</p>
+            </div>
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <div class="task-sheet" id="task-sheet" hidden data-mode="file" role="dialog" aria-modal="true" aria-labelledby="task-sheet-title">
+    <div class="task-sheet-panel">
+      <div class="task-sheet-head">
+        <div>
+          <h2 id="task-sheet-title">Задание</h2>
+          <p class="meta" id="task-sheet-meta">Сроки и кто сдаёт</p>
+        </div>
+        <button class="task-sheet-close" type="button" id="task-sheet-close" aria-label="Закрыть">×</button>
+      </div>
+      <div class="task-sheet-body">
+        <div class="task-sheet-facts">
+          <span class="chip ok" id="task-sheet-points">+0</span>
+          <span class="chip" id="task-sheet-when">Срок</span>
+        </div>
+        <p class="muted" id="task-sheet-desc" style="margin:0;font-size:13px"></p>
+        <p class="muted" id="task-sheet-who" style="margin:0;font-size:12px"></p>
+
+        <div class="task-file-block">
+          <div class="task-drop">
+            <strong>Перетащите скрин или файл сюда</strong>
+            PNG, JPG, PDF · до 10 МБ
+            <div style="margin-top:0.7rem">
+              <input id="task-file" type="file" accept="image/*,.pdf" />
+            </div>
+          </div>
+          <div class="task-preview" id="task-preview" aria-live="polite">
+            <div class="thumb" id="task-preview-kind">FILE</div>
+            <div style="min-width:0">
+              <b id="task-preview-name">файл</b>
+              <div class="muted" id="task-preview-size">готов к отправке</div>
+            </div>
+            <button class="cs-btn ghost" type="button" id="task-preview-clear" style="margin-left:auto">Убрать</button>
+          </div>
+          <div class="field" style="margin:0">
+            <label for="task-comment">Комментарий (необязательно)</label>
+            <textarea id="task-comment" rows="3" placeholder="Кратко: идея плана, инструмент, уровни…"></textarea>
+          </div>
+          <div class="task-sheet-actions">
+            <button class="cs-btn primary" type="button" id="task-submit" disabled>Сдать</button>
+            <button class="cs-btn" type="button" id="task-cancel">Отмена</button>
+            <span class="chip ok" id="task-done" hidden>Отправлено</span>
+          </div>
+        </div>
+
+        <div class="diary-note">
+          Недельный отчёт «Итоги недели» заполняется <b>внутри Дневника</b> на CapitalSpace (к уже существующим отчётам), а не отдельной страницей Buddy. Здесь только статус задания и баллы после отправки в Дневнике.
+          <div class="row" style="margin-top:0.65rem">
+            <button class="cs-btn primary" type="button" disabled title="В живой версии — переход в Дневник">Открыть Дневник</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("open-members");
+      var menu = document.getElementById("chat-menu-btn");
+      var panel = document.getElementById("members-panel");
+      function toggleMembers() {
+        var open = panel.classList.toggle("open");
+        panel.hidden = !open;
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      if (btn && panel) btn.addEventListener("click", toggleMembers);
+      if (menu && panel) menu.addEventListener("click", toggleMembers);
+
+      var sheet = document.getElementById("task-sheet");
+      var sheetTitle = document.getElementById("task-sheet-title");
+      var sheetMeta = document.getElementById("task-sheet-meta");
+      var sheetPoints = document.getElementById("task-sheet-points");
+      var sheetWhen = document.getElementById("task-sheet-when");
+      var sheetDesc = document.getElementById("task-sheet-desc");
+      var sheetWho = document.getElementById("task-sheet-who");
+      var taskFile = document.getElementById("task-file");
+      var taskPreview = document.getElementById("task-preview");
+      var taskPreviewName = document.getElementById("task-preview-name");
+      var taskPreviewKind = document.getElementById("task-preview-kind");
+      var taskPreviewSize = document.getElementById("task-preview-size");
+      var taskPreviewClear = document.getElementById("task-preview-clear");
+      var taskComment = document.getElementById("task-comment");
+      var taskSubmit = document.getElementById("task-submit");
+      var taskDone = document.getElementById("task-done");
+
+      function clearTaskFile() {
+        if (taskFile) taskFile.value = "";
+        if (taskPreview) taskPreview.classList.remove("show");
+        if (taskSubmit) taskSubmit.disabled = true;
+        if (taskDone) taskDone.hidden = true;
+      }
+
+      function closeTaskSheet() {
+        if (!sheet) return;
+        sheet.classList.remove("open");
+        sheet.hidden = true;
+        clearTaskFile();
+        if (taskComment) taskComment.value = "";
+      }
+
+      function openTaskSheet(from) {
+        if (!sheet || !from) return;
+        var mode = from.getAttribute("data-mode") || "file";
+        sheet.setAttribute("data-mode", mode);
+        sheetTitle.textContent = from.getAttribute("data-title") || "Задание";
+        sheetMeta.textContent = (from.getAttribute("data-when") || "") +
+          (from.getAttribute("data-who") ? " · " + from.getAttribute("data-who") : "");
+        sheetPoints.textContent = from.getAttribute("data-points") || "";
+        sheetWhen.textContent = from.getAttribute("data-when") || "";
+        sheetDesc.textContent = from.getAttribute("data-desc") || "";
+        sheetWho.textContent = from.getAttribute("data-who") || "";
+        clearTaskFile();
+        if (taskComment) taskComment.value = "";
+        if (taskSubmit) {
+          taskSubmit.disabled = mode !== "file";
+          taskSubmit.textContent = mode === "locked" ? "Сдать может только капитан" : "Сдать";
+        }
+        sheet.hidden = false;
+        sheet.classList.add("open");
+        document.getElementById("task-sheet-close").focus();
+      }
+
+      document.querySelectorAll("[data-task-open]").forEach(function (el) {
+        el.addEventListener("click", function () { openTaskSheet(el); });
+      });
+      ["task-sheet-close", "task-cancel"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener("click", closeTaskSheet);
+      });
+      if (sheet) {
+        sheet.addEventListener("click", function (event) {
+          if (event.target === sheet) closeTaskSheet();
+        });
+      }
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && sheet && sheet.classList.contains("open")) {
+          closeTaskSheet();
+        }
+      });
+      if (taskFile && taskPreview) {
+        taskFile.addEventListener("change", function () {
+          var file = taskFile.files && taskFile.files[0];
+          if (!file) {
+            clearTaskFile();
+            return;
+          }
+          taskPreviewName.textContent = file.name;
+          taskPreviewKind.textContent = (file.name.split(".").pop() || "FILE").toUpperCase().slice(0, 4);
+          taskPreviewSize.textContent = (file.size / (1024 * 1024)).toFixed(1).replace(".0", "") + " МБ · готов к отправке";
+          taskPreview.classList.add("show");
+          if (taskSubmit && sheet.getAttribute("data-mode") === "file") taskSubmit.disabled = false;
+          if (taskDone) taskDone.hidden = true;
+        });
+      }
+      if (taskPreviewClear) taskPreviewClear.addEventListener("click", clearTaskFile);
+      if (taskSubmit) {
+        taskSubmit.addEventListener("click", function () {
+          if (taskSubmit.disabled) return;
+          if (taskDone) taskDone.hidden = false;
+        });
+      }
+
+      var attachBtn = document.getElementById("attach-btn");
+      var fileInput = document.getElementById("chat-image");
+      var chip = document.getElementById("attach-chip");
+      var chipName = document.getElementById("attach-name");
+      var clearBtn = document.getElementById("attach-clear");
+      if (attachBtn && fileInput) {
+        attachBtn.addEventListener("click", function () { fileInput.click(); });
+        fileInput.addEventListener("change", function () {
+          var file = fileInput.files && fileInput.files[0];
+          if (!file) {
+            chip.classList.remove("show");
+            return;
+          }
+          chipName.textContent = file.name;
+          chip.classList.add("show");
+        });
+      }
+      if (clearBtn && fileInput && chip) {
+        clearBtn.addEventListener("click", function () {
+          fileInput.value = "";
+          chip.classList.remove("show");
+        });
+      }
+
+      var log = document.getElementById("chat-log");
+      function closePickers(except) {
+        document.querySelectorAll(".reaction-picker.open").forEach(function (el) {
+          if (el !== except) el.classList.remove("open");
+        });
+        document.querySelectorAll(".msg.has-open-actions").forEach(function (el) {
+          if (!except || !el.contains(except)) el.classList.remove("has-open-actions");
+        });
+        document.querySelectorAll(".msg-menu[open]").forEach(function (el) {
+          if (!except || !el.contains(except)) el.removeAttribute("open");
+        });
+      }
+      function ensureReactions(msg) {
+        var box = msg.querySelector(".msg-reactions");
+        if (box) return box;
+        box = document.createElement("div");
+        box.className = "msg-reactions";
+        box.setAttribute("aria-label", "Реакции");
+        box.innerHTML =
+          '<button type="button" class="add-reaction act-react" title="Добавить реакцию" aria-label="Добавить реакцию">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.25c.85 1.15 2.05 1.75 3.5 1.75s2.65-.6 3.5-1.75"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button>';
+        var time = msg.querySelector(".msg-time");
+        msg.insertBefore(box, time);
+        return box;
+      }
+      function addOrToggleReaction(msg, emoji) {
+        var box = ensureReactions(msg);
+        var existing = box.querySelector('button[data-emoji="' + emoji + '"]');
+        if (existing) {
+          var pressed = existing.getAttribute("aria-pressed") === "true";
+          var countEl = existing.querySelector("b");
+          var count = parseInt(countEl.textContent, 10) || 1;
+          if (pressed) {
+            count -= 1;
+            if (count <= 0) {
+              existing.remove();
+              return;
+            }
+            existing.setAttribute("aria-pressed", "false");
+            countEl.textContent = String(count);
+          } else {
+            existing.setAttribute("aria-pressed", "true");
+            countEl.textContent = String(count + 1);
+          }
+          return;
+        }
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("data-emoji", emoji);
+        btn.setAttribute("aria-pressed", "true");
+        btn.innerHTML = "<span>" + emoji + "</span><b>1</b>";
+        box.insertBefore(btn, box.querySelector(".add-reaction"));
+      }
+      if (log) {
+        log.addEventListener("click", function (event) {
+          var target = event.target;
+          if (!(target instanceof Element)) return;
+          var msg = target.closest(".msg");
+          if (!msg || msg.classList.contains("is-deleted")) return;
+
+          if (target.closest(".act-react")) {
+            event.preventDefault();
+            var picker = msg.querySelector(".reaction-picker");
+            var open = picker && !picker.classList.contains("open");
+            closePickers(open ? picker : null);
+            if (picker) {
+              picker.classList.toggle("open", open);
+              msg.classList.toggle("has-open-actions", open);
+            }
+            return;
+          }
+
+          var emojiBtn = target.closest(".reaction-picker button[data-emoji]");
+          if (emojiBtn) {
+            event.preventDefault();
+            addOrToggleReaction(msg, emojiBtn.getAttribute("data-emoji"));
+            closePickers();
+            return;
+          }
+
+          var chipBtn = target.closest(".msg-reactions button[data-emoji]");
+          if (chipBtn) {
+            event.preventDefault();
+            addOrToggleReaction(msg, chipBtn.getAttribute("data-emoji"));
+            return;
+          }
+
+          if (target.closest(".act-edit")) {
+            event.preventDefault();
+            closePickers();
+            if (msg.querySelector(".msg-edit")) return;
+            var body = msg.querySelector(".msg-body, p:not(.msg-time)");
+            if (!body) return;
+            var form = document.createElement("form");
+            form.className = "msg-edit";
+            form.innerHTML =
+              '<textarea aria-label="Текст сообщения"></textarea>' +
+              '<div class="msg-edit-actions">' +
+              '<button type="button" class="cs-btn act-edit-cancel">Отмена</button>' +
+              '<button type="submit" class="cs-btn primary">Сохранить</button></div>';
+            form.querySelector("textarea").value = body.textContent || "";
+            body.hidden = true;
+            body.after(form);
+            form.querySelector("textarea").focus();
+            form.addEventListener("submit", function (e) {
+              e.preventDefault();
+              var next = form.querySelector("textarea").value.trim();
+              if (!next) return;
+              body.textContent = next;
+              body.hidden = false;
+              form.remove();
+              var time = msg.querySelector(".msg-time");
+              if (time && time.textContent.indexOf("изменено") === -1) {
+                time.textContent += " · изменено";
+              }
+            });
+            form.querySelector(".act-edit-cancel").addEventListener("click", function () {
+              body.hidden = false;
+              form.remove();
+            });
+            return;
+          }
+
+          if (target.closest(".act-delete")) {
+            event.preventDefault();
+            closePickers();
+            msg.classList.add("is-deleted");
+            msg.querySelectorAll(".msg-actions, .reaction-picker, .msg-reactions, .msg-sender, .msg-body, p, .msg-edit").forEach(function (el) {
+              if (el.classList && el.classList.contains("msg-time")) return;
+              if (el.tagName === "SMALL") return;
+              el.remove();
+            });
+            var p = document.createElement("p");
+            p.className = "messages-deleted-copy";
+            p.textContent = "Сообщение удалено";
+            var timeEl = msg.querySelector(".msg-time");
+            if (timeEl) msg.insertBefore(p, timeEl);
+            else msg.appendChild(p);
+            return;
+          }
+
+          if (target.closest(".msg-menu")) {
+            msg.classList.add("has-open-actions");
+            return;
+          }
+        });
+        document.addEventListener("click", function (event) {
+          var t = event.target;
+          if (!(t instanceof Element)) return;
+          if (!t.closest(".msg")) closePickers();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
