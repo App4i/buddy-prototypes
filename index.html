@@ -26,6 +26,20 @@
     @media (max-width: 900px) {
       .proto-cards { grid-template-columns: 1fr; }
     }
+    @media (max-width: 768px) {
+      .proto-cards .links {
+        flex-direction: column;
+      }
+      .proto-cards .links .cs-btn {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+      }
+      .proto-note {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+    }
   </style>
 </head>
 <body>

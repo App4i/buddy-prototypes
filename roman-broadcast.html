@@ -141,13 +141,45 @@
     }
     .status-line.ok { color: var(--ok); }
     .status-line.err { color: var(--err); }
-    @media (max-width: 720px) {
+    @media (max-width: 768px) {
       .mark-bar {
         grid-template-columns: 1fr;
+        align-items: stretch;
+      }
+      .mark-bar > .cs-btn,
+      .mark-bar > .cs-btn.primary {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+        min-height: 2.55rem;
       }
       .marked-row {
+        grid-template-columns: 1fr auto;
+        gap: 0.45rem 0.65rem;
+        align-items: start;
+      }
+      .marked-row .when {
+        grid-column: 1 / -1;
+        white-space: normal;
+      }
+      .marked-row strong {
+        grid-column: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .marked-trash {
+        grid-column: 2;
+        grid-row: 2;
+      }
+    }
+    @media (max-width: 375px) {
+      .marked-row {
         grid-template-columns: 1fr;
-        gap: 0.35rem;
+      }
+      .marked-trash {
+        grid-column: 1;
+        grid-row: auto;
+        justify-self: start;
       }
     }
   </style>

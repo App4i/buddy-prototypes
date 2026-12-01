@@ -581,15 +581,65 @@
     }
     @media (max-width: 1100px) {
       .play-grid {
-        grid-template-columns: 1fr;
+        display: flex;
+        flex-direction: column;
+        grid-template-columns: none;
         grid-template-rows: none;
         min-height: 0;
+      }
+      .play-grid .chat {
+        order: -1;
+        min-height: 52vh;
       }
       .play-grid .rating,
       .play-grid .tasks,
       .play-grid .journal,
-      .play-grid .chat { grid-column: auto; grid-row: auto; }
+      .play-grid .chat {
+        grid-column: auto;
+        grid-row: auto;
+        width: 100%;
+      }
       .chat-log { min-height: 280px; }
+      .composer {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+      }
+      .attach-chip {
+        max-width: 100%;
+      }
+    }
+    @media (max-width: 768px) {
+      .task-sheet {
+        align-items: stretch;
+        justify-content: stretch;
+        padding: 0;
+      }
+      .task-sheet-panel {
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+        max-height: 100%;
+        border-radius: 0;
+        border-left: 0;
+      }
+      .task-sheet-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .task-sheet-actions .cs-btn {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+      }
+      .composer textarea {
+        min-width: 0;
+        width: 100%;
+      }
+      .play-grid .tasks,
+      .play-grid .rating,
+      .play-grid .journal,
+      .play-grid .chat {
+        min-width: 0;
+      }
     }
   </style>
 </head>
@@ -709,7 +759,8 @@
 
           <section class="card rating" id="rating">
             <h2>Рейтинг команд</h2>
-            <table class="table compact">
+            <div class="table-scroll">
+<table class="table compact">
               <thead>
                 <tr><th>#</th><th>Команда</th><th>Баллы</th></tr>
               </thead>
@@ -721,12 +772,14 @@
                 <tr><td>5</td><td>▲ Линия</td><td class="points">132 000</td></tr>
               </tbody>
             </table>
+</div>
             <p class="muted" style="margin:0.7rem 0 0;font-size:11px">Баллы только команде. Прибыль в рейтинг не входит.</p>
           </section>
 
           <section class="card journal" id="journal">
             <h2>Журнал начислений</h2>
-            <table class="table compact">
+            <div class="table-scroll">
+<table class="table compact">
               <thead>
                 <tr><th>Когда</th><th>За что</th><th>Выполнил</th><th>Баллы</th></tr>
               </thead>
@@ -737,6 +790,7 @@
                 <tr><td>10.11 11:20</td><td>Создать команду</td><td>Анна К.</td><td class="points">+10 000</td></tr>
               </tbody>
             </table>
+</div>
           </section>
 
           <section class="card chat" id="chat">

@@ -464,6 +464,27 @@ textarea {
   font-size: 12px;
 }
 
+html,
+body {
+  overflow-x: hidden;
+}
+
+.cs-shell,
+.cs-main,
+.cs-layout,
+.card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
 @media (max-width: 1100px) {
   .cs-layout {
     grid-template-columns: 1fr;
@@ -481,5 +502,88 @@ textarea {
   .grid-2,
   .grid-3 {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .cs-top {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 0.75rem 0.9rem;
+  }
+
+  .cs-top-actions {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .cs-title-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .cs-main {
+    padding: 0.9rem 0.85rem 1.4rem;
+  }
+
+  .cs-btn {
+    min-height: 2.5rem;
+  }
+
+  .table-scroll {
+    margin-inline: -0.2rem;
+    padding-bottom: 0.2rem;
+  }
+
+  .table-scroll > .table {
+    min-width: 34rem;
+  }
+
+  .table.compact td,
+  .table.compact th {
+    white-space: nowrap;
+  }
+
+  .field input,
+  .field select,
+  .field textarea,
+  .card select,
+  .card input[type="text"],
+  .card input[type="number"],
+  .card input[type="date"],
+  .card input[type="search"],
+  .card input[type="file"],
+  .card textarea {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .card > .row {
+    width: 100%;
+  }
+
+  .card > .row > .cs-btn,
+  .card > .row > .cs-btn.primary,
+  .stack > .cs-btn,
+  .stack > .cs-btn.primary {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 375px) {
+  .cs-brand {
+    font-size: 0.95rem;
+  }
+
+  .stat-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .table-scroll > .table {
+    min-width: 30rem;
   }
 }
