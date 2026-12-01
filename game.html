@@ -216,6 +216,23 @@
     .task-sheet[data-mode="diary"] .task-file-block { display: none; }
     .task-sheet[data-mode="diary"] .diary-note { display: block; }
     .task-sheet[data-mode="locked"] .task-file-block { opacity: 0.55; pointer-events: none; }
+    .task-sheet[data-mode="create-team"] .task-file-block { display: none; }
+    .task-sheet[data-mode="create-team"] .diary-note { display: none; }
+    .create-team-block { display: none; }
+    .task-sheet[data-mode="create-team"] .create-team-block { display: grid; gap: 0.85rem; }
+    .create-team-block .field { margin: 0; }
+    .create-team-block input[type="text"] {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.75rem;
+      background: var(--bg-elevated);
+      color: var(--text);
+      font: inherit;
+    }
     /* Чат — визуально как messages-desk на CapitalSpace */
     .play-grid .chat {
       padding: 0;
@@ -708,6 +725,23 @@
               class="task"
               type="button"
               data-task-open
+              data-mode="create-team"
+              data-title="Создать команду"
+              data-points="+10 000"
+              data-when="Неделя 1 · пока не сдано"
+              data-who="Сдаёт выбранный капитан"
+              data-desc="Команда выбирает капитана, название, девиз и логотип. Ответ отправляет выбранный капитан — без ухода со страницы."
+            >
+              <strong>Создать команду · +10 000</strong>
+              <span class="muted">Неделя 1. Название, девиз, логотип · сдаёт выбранный капитан.</span>
+              <div class="row" style="margin-top:0.55rem">
+                <span class="chip ok">Открыть карточку</span>
+              </div>
+            </button>
+            <button
+              class="task"
+              type="button"
+              data-task-open
               data-mode="file"
               data-title="Индивидуальный план на день"
               data-points="+5 000"
@@ -974,6 +1008,40 @@
             <button class="cs-btn primary" type="button" disabled title="В живой версии — переход в Дневник">Открыть Дневник</button>
           </div>
         </div>
+
+        <div class="create-team-block">
+          <div class="field">
+            <label for="team-name">Название команды</label>
+            <input id="team-name" type="text" maxlength="80" placeholder="Например: Северный импульс" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="team-motto">Девиз</label>
+            <input id="team-motto" type="text" maxlength="120" placeholder="Короткий девиз команды" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="team-logo">Значок / логотип</label>
+            <div class="task-drop" style="margin-top:0.35rem">
+              <strong>Загрузите значок</strong>
+              PNG или JPG · до 2 МБ
+              <div style="margin-top:0.7rem">
+                <input id="team-logo" type="file" accept="image/png,image/jpeg,image/webp" />
+              </div>
+            </div>
+            <div class="task-preview" id="team-logo-preview" aria-live="polite" style="margin-top:0.65rem">
+              <div class="thumb" id="team-logo-kind">IMG</div>
+              <div style="min-width:0">
+                <b id="team-logo-name">файл</b>
+                <div class="muted" id="team-logo-size">готов</div>
+              </div>
+              <button class="cs-btn ghost" type="button" id="team-logo-clear" style="margin-left:auto">Убрать</button>
+            </div>
+          </div>
+          <div class="task-sheet-actions">
+            <button class="cs-btn primary" type="button" id="team-create" disabled>Создать</button>
+            <button class="cs-btn" type="button" id="team-cancel">Отмена</button>
+            <span class="chip ok" id="team-done" hidden>Команда создана</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1008,6 +1076,17 @@
       var taskSubmit = document.getElementById("task-submit");
       var taskDone = document.getElementById("task-done");
 
+      var teamName = document.getElementById("team-name");
+      var teamMotto = document.getElementById("team-motto");
+      var teamLogo = document.getElementById("team-logo");
+      var teamLogoPreview = document.getElementById("team-logo-preview");
+      var teamLogoName = document.getElementById("team-logo-name");
+      var teamLogoKind = document.getElementById("team-logo-kind");
+      var teamLogoSize = document.getElementById("team-logo-size");
+      var teamLogoClear = document.getElementById("team-logo-clear");
+      var teamCreate = document.getElementById("team-create");
+      var teamDone = document.getElementById("team-done");
+
       function clearTaskFile() {
         if (taskFile) taskFile.value = "";
         if (taskPreview) taskPreview.classList.remove("show");
@@ -1015,11 +1094,27 @@
         if (taskDone) taskDone.hidden = true;
       }
 
+      function clearCreateTeam() {
+        if (teamName) teamName.value = "";
+        if (teamMotto) teamMotto.value = "";
+        if (teamLogo) teamLogo.value = "";
+        if (teamLogoPreview) teamLogoPreview.classList.remove("show");
+        if (teamCreate) teamCreate.disabled = true;
+        if (teamDone) teamDone.hidden = true;
+      }
+
+      function syncCreateTeamSubmit() {
+        if (!teamCreate) return;
+        var hasName = !!(teamName && teamName.value.trim());
+        teamCreate.disabled = !hasName;
+      }
+
       function closeTaskSheet() {
         if (!sheet) return;
         sheet.classList.remove("open");
         sheet.hidden = true;
         clearTaskFile();
+        clearCreateTeam();
         if (taskComment) taskComment.value = "";
       }
 
@@ -1035,6 +1130,7 @@
         sheetDesc.textContent = from.getAttribute("data-desc") || "";
         sheetWho.textContent = from.getAttribute("data-who") || "";
         clearTaskFile();
+        clearCreateTeam();
         if (taskComment) taskComment.value = "";
         if (taskSubmit) {
           taskSubmit.disabled = mode !== "file";
@@ -1043,12 +1139,15 @@
         sheet.hidden = false;
         sheet.classList.add("open");
         document.getElementById("task-sheet-close").focus();
+        if (mode === "create-team" && teamName) {
+          setTimeout(function () { teamName.focus(); }, 0);
+        }
       }
 
       document.querySelectorAll("[data-task-open]").forEach(function (el) {
         el.addEventListener("click", function () { openTaskSheet(el); });
       });
-      ["task-sheet-close", "task-cancel"].forEach(function (id) {
+      ["task-sheet-close", "task-cancel", "team-cancel"].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.addEventListener("click", closeTaskSheet);
       });
@@ -1082,6 +1181,33 @@
         taskSubmit.addEventListener("click", function () {
           if (taskSubmit.disabled) return;
           if (taskDone) taskDone.hidden = false;
+        });
+      }
+      if (teamName) teamName.addEventListener("input", syncCreateTeamSubmit);
+      if (teamMotto) teamMotto.addEventListener("input", syncCreateTeamSubmit);
+      if (teamLogo && teamLogoPreview) {
+        teamLogo.addEventListener("change", function () {
+          var file = teamLogo.files && teamLogo.files[0];
+          if (!file) {
+            teamLogoPreview.classList.remove("show");
+            return;
+          }
+          teamLogoName.textContent = file.name;
+          teamLogoKind.textContent = (file.name.split(".").pop() || "IMG").toUpperCase().slice(0, 4);
+          teamLogoSize.textContent = (file.size / (1024 * 1024)).toFixed(1).replace(".0", "") + " МБ";
+          teamLogoPreview.classList.add("show");
+        });
+      }
+      if (teamLogoClear) {
+        teamLogoClear.addEventListener("click", function () {
+          if (teamLogo) teamLogo.value = "";
+          if (teamLogoPreview) teamLogoPreview.classList.remove("show");
+        });
+      }
+      if (teamCreate) {
+        teamCreate.addEventListener("click", function () {
+          if (teamCreate.disabled) return;
+          if (teamDone) teamDone.hidden = false;
         });
       }
 

@@ -54,31 +54,39 @@
       <div class="cs-title-row">
         <div>
           <h1>HTML-прототипы Buddy</h1>
-          <p>Стиль токенов с capitalspace.ai. Экран игры — один: чат, задания, рейтинг и журнал. Ниже — детальные формы.</p>
+          <p>Оглавление по ролям. Канон экранов: <code>docs/buddy/product/ux-placement.md</code>.</p>
         </div>
       </div>
 
-      <div class="section-title">Роли · основные экраны</div>
+      <div class="section-title" id="role-participant">Участник</div>
       <div class="proto-cards">
         <article class="card">
           <h2>Экран игры</h2>
-          <p>Чат на две трети; слева задания, рейтинг и журнал.</p>
+          <p>Единый экран: задания, рейтинг, журнал и встроенный чат. Карточка сдачи задания — модалка на этой же странице.</p>
           <div class="links">
             <a class="cs-btn primary" href="game.html?theme=light">Светлая</a>
             <a class="cs-btn" href="game.html?theme=dark">Тёмная</a>
           </div>
         </article>
+      </div>
+
+      <div class="section-title" id="role-admin">Администратор</div>
+      <div class="proto-cards">
         <article class="card">
-          <h2>Администратор</h2>
-          <p>Три этапа: настройка, проведение, завершение.</p>
+          <h2>Управление игрой</h2>
+          <p>Три этапа: настройка, проведение, завершение. Параметры, задания и баллы, состав.</p>
           <div class="links">
             <a class="cs-btn primary" href="admin.html?theme=light">Светлая</a>
             <a class="cs-btn" href="admin.html?theme=dark">Тёмная</a>
           </div>
         </article>
+      </div>
+
+      <div class="section-title" id="role-expert">Эксперт</div>
+      <div class="proto-cards">
         <article class="card">
-          <h2>Эксперт · эфир</h2>
-          <p>Роман: дата эфира, поиск команды, «Сохранить». Список по всем датам.</p>
+          <h2>Эфир · Роман Чернов</h2>
+          <p>Дата эфира, поиск команды, «Сохранить». Список подтверждений по всем датам.</p>
           <div class="links">
             <a class="cs-btn primary" href="roman-broadcast.html?theme=light">Светлая</a>
             <a class="cs-btn" href="roman-broadcast.html?theme=dark">Тёмная</a>
@@ -86,20 +94,20 @@
         </article>
       </div>
 
-      <div class="section-title">Детальные экраны и формы</div>
+      <div class="section-title" id="role-captain">Капитан</div>
       <div class="proto-cards">
         <article class="card">
-          <h2>Журнал начислений</h2>
-          <p>Кто выполнил задание, когда и за что начислены баллы команде.</p>
+          <h2>Создать команду</h2>
+          <p>Задание 1-й недели на экране игры: модалка с названием, девизом и логотипом. Отдельной страницы нет.</p>
           <div class="links">
-            <a class="cs-btn primary" href="journal.html?theme=light">Светлая</a>
-            <a class="cs-btn" href="journal.html?theme=dark">Тёмная</a>
+            <a class="cs-btn primary" href="game.html?theme=light#tasks">Открыть задания</a>
+            <a class="cs-btn" href="game.html?theme=dark#tasks">Тёмная</a>
           </div>
         </article>
       </div>
 
       <div class="proto-note">
-        Канон: <code>docs/buddy/product/ux-placement.md</code>. Чат, рейтинг и задания — блоки внутри <code>game.html</code>. Недельный отчёт — форма в Дневнике. Итоговая анкета — вне скоупа до подтверждения.
+        Журнал начислений — только блок внутри <code>game.html</code>, отдельной страницы нет. Недельный отчёт — форма в Дневнике. Итоговая анкета — вне скоупа до подтверждения.
       </div>
     </main>
   </div>
